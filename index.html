@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarboonTrack — Dashboard</title>
+  <meta name="description" content="Track your daily carbon footprint, visualise trends, and get personalised AI tips to live greener." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50:'#ecfdf5',100:'#d1fae5',200:'#a7f3d0',300:'#6ee7b7',400:'#34d399',500:'#10b981',600:'#059669',700:'#047857',800:'#065f46',900:'#064e3b' },
+            surface: { 900:'#0f172a',800:'#1e293b',700:'#334155' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="bg-surface-900 text-white font-sans min-h-screen">
+
+  <!-- ════════════════════════════════════
+       NAVIGATION BAR
+       ════════════════════════════════════ -->
+  <nav class="sticky top-0 z-50 glass border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-2.5 group" aria-label="CarboonTrack Home">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center shadow-md shadow-brand-500/20 group-hover:shadow-brand-500/40 transition-shadow">
+          <i class="fa-solid fa-leaf text-sm text-white"></i>
+        </div>
+        <span class="text-lg font-bold tracking-tight hidden sm:inline">Carboon<span class="text-brand-400">Track</span></span>
+      </a>
+
+      <!-- Right side -->
+      <div class="flex items-center gap-4">
+        <span id="nav-user-name" class="text-sm text-slate-400 hidden sm:inline"></span>
+        <img id="nav-avatar" src="" alt="User avatar" class="w-8 h-8 rounded-full ring-2 ring-brand-500/30 hidden" />
+        <button id="btn-signout" class="text-xs text-slate-500 hover:text-red-400 transition-colors" aria-label="Sign out">
+          <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Sign out
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════
+       HERO METRICS BAR
+       ════════════════════════════════════ -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <!-- Today -->
+      <div class="glass rounded-2xl p-5 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-brand-500/15 flex items-center justify-center">
+          <i class="fa-solid fa-cloud text-brand-400 text-xl"></i>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 uppercase tracking-wider">Today</p>
+          <p id="metric-today" class="text-2xl font-bold text-brand-300">0.00 <span class="text-sm font-normal text-slate-500">kg CO₂</span></p>
+        </div>
+      </div>
+
+      <!-- This Week -->
+      <div class="glass rounded-2xl p-5 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center">
+          <i class="fa-solid fa-chart-line text-amber-400 text-xl"></i>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 uppercase tracking-wider">This Week</p>
+          <p id="metric-week" class="text-2xl font-bold text-amber-300">0.00 <span class="text-sm font-normal text-slate-500">kg CO₂</span></p>
+        </div>
+      </div>
+
+      <!-- Streak -->
+      <div class="glass rounded-2xl p-5 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-violet-500/15 flex items-center justify-center">
+          <i class="fa-solid fa-fire text-violet-400 text-xl"></i>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 uppercase tracking-wider">Logging Streak</p>
+          <p id="metric-streak" class="text-2xl font-bold text-violet-300">0 <span class="text-sm font-normal text-slate-500">days</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       MAIN CONTENT GRID
+       ════════════════════════════════════ -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    <!-- ─── LEFT COLUMN: Quick-Log Form ─── -->
+    <section class="lg:col-span-1 glass rounded-2xl p-6" aria-labelledby="log-heading">
+      <h2 id="log-heading" class="text-lg font-semibold flex items-center gap-2 mb-6">
+        <i class="fa-solid fa-plus-circle text-brand-400"></i> Quick Log
+      </h2>
+
+      <form id="log-form" class="space-y-5" novalidate>
+        <!-- Transport -->
+        <fieldset>
+          <legend class="text-sm font-medium text-slate-400 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-car text-sky-400"></i> Transport
+          </legend>
+          <div class="flex gap-3">
+            <div class="flex-1">
+              <label for="transport-km" class="sr-only">Distance driven (km)</label>
+              <input id="transport-km" type="number" min="0" step="0.1" placeholder="km driven"
+                class="w-full bg-surface-800/80 border border-white/5 rounded-xl px-4 py-2.5 text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-400/50 transition" />
+            </div>
+            <div class="flex-1">
+              <label for="transport-mode" class="sr-only">Transport mode</label>
+              <select id="transport-mode"
+                class="w-full bg-surface-800/80 border border-white/5 rounded-xl px-4 py-2.5 text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-400/50 transition">
+                <option value="car">🚗 Car</option>
+                <option value="bus">🚌 Bus</option>
+                <option value="bike">🚲 Bike</option>
+                <option value="walk">🚶 Walk</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Energy -->
+        <fieldset>
+          <legend class="text-sm font-medium text-slate-400 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-bolt text-yellow-400"></i> Energy
+          </legend>
+          <label for="energy-hours" class="sr-only">Hours of electricity used</label>
+          <input id="energy-hours" type="number" min="0" step="0.1" placeholder="Hours of electricity"
+            class="w-full bg-surface-800/80 border border-white/5 rounded-xl px-4 py-2.5 text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-400/50 transition" />
+        </fieldset>
+
+        <!-- Food -->
+        <fieldset>
+          <legend class="text-sm font-medium text-slate-400 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-utensils text-orange-400"></i> Food
+          </legend>
+          <div class="flex gap-3">
+            <div class="flex-1">
+              <label for="food-meat" class="sr-only">Meat meals</label>
+              <input id="food-meat" type="number" min="0" step="1" placeholder="Meat meals"
+                class="w-full bg-surface-800/80 border border-white/5 rounded-xl px-4 py-2.5 text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-400/50 transition" />
+            </div>
+            <div class="flex-1">
+              <label for="food-veg" class="sr-only">Veg meals</label>
+              <input id="food-veg" type="number" min="0" step="1" placeholder="Veg meals"
+                class="w-full bg-surface-800/80 border border-white/5 rounded-xl px-4 py-2.5 text-sm placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-400/50 transition" />
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Submit -->
+        <button id="btn-log" type="submit"
+          class="w-full bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-400 hover:to-brand-500 text-white font-semibold rounded-xl py-3 transition-all duration-200 shadow-lg shadow-brand-500/20 hover:shadow-brand-500/40 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2 focus:ring-offset-surface-900 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-paper-plane text-sm"></i> Log Activity
+        </button>
+      </form>
+    </section>
+
+    <!-- ─── CENTER COLUMN: Chart ─── -->
+    <section class="lg:col-span-1 glass rounded-2xl p-6 chart-enter" aria-labelledby="chart-heading">
+      <h2 id="chart-heading" class="text-lg font-semibold flex items-center gap-2 mb-4">
+        <i class="fa-solid fa-chart-column text-amber-400"></i> Last 7 Days
+      </h2>
+      <div class="relative w-full" style="height: 320px;">
+        <canvas id="chart-weekly" aria-label="Bar chart of carbon emissions for the last 7 days" role="img"></canvas>
+      </div>
+
+      <!-- Category Breakdown -->
+      <div class="mt-6 grid grid-cols-3 gap-2 text-center">
+        <div class="bg-surface-800/60 rounded-xl py-3 px-2">
+          <i class="fa-solid fa-car text-sky-400 text-sm mb-1"></i>
+          <p id="cat-transport" class="text-sm font-bold text-sky-300">0.0</p>
+          <p class="text-[10px] text-slate-500 uppercase tracking-wider">Transport</p>
+        </div>
+        <div class="bg-surface-800/60 rounded-xl py-3 px-2">
+          <i class="fa-solid fa-bolt text-yellow-400 text-sm mb-1"></i>
+          <p id="cat-energy" class="text-sm font-bold text-yellow-300">0.0</p>
+          <p class="text-[10px] text-slate-500 uppercase tracking-wider">Energy</p>
+        </div>
+        <div class="bg-surface-800/60 rounded-xl py-3 px-2">
+          <i class="fa-solid fa-utensils text-orange-400 text-sm mb-1"></i>
+          <p id="cat-food" class="text-sm font-bold text-orange-300">0.0</p>
+          <p class="text-[10px] text-slate-500 uppercase tracking-wider">Food</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── RIGHT COLUMN: AI Insights ─── -->
+    <section class="lg:col-span-1 glass rounded-2xl p-6 pulse-glow" aria-labelledby="insights-heading">
+      <h2 id="insights-heading" class="text-lg font-semibold flex items-center gap-2 mb-4">
+        <i class="fa-solid fa-wand-magic-sparkles text-brand-400"></i> AI Insights
+      </h2>
+
+      <div id="insights-container" class="space-y-4 min-h-[200px]" aria-live="polite" aria-atomic="true">
+        <!-- Default empty state -->
+        <div id="insights-empty" class="flex flex-col items-center justify-center text-center py-10 text-slate-500">
+          <i class="fa-solid fa-robot text-4xl mb-3 text-slate-600"></i>
+          <p class="text-sm">Log your first activity to unlock personalised AI tips.</p>
+        </div>
+      </div>
+
+      <button id="btn-refresh-insights"
+        class="mt-4 w-full flex items-center justify-center gap-2 bg-brand-500/10 hover:bg-brand-500/20 text-brand-400 text-sm font-medium rounded-xl py-2.5 transition-all duration-200 border border-brand-500/10 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-2 focus:ring-offset-surface-900">
+        <i class="fa-solid fa-arrows-rotate text-xs"></i> Refresh Insights
+      </button>
+    </section>
+  </main>
+
+  <!-- ════════════════════════════════════
+       TOAST NOTIFICATION
+       ════════════════════════════════════ -->
+  <div id="toast" class="toast glass rounded-xl px-5 py-3 text-sm font-medium flex items-center gap-2 shadow-xl" role="status">
+    <i class="fa-solid fa-check-circle text-brand-400"></i>
+    <span id="toast-message">Saved!</span>
+  </div>
+
+  <!-- Background blobs -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10" aria-hidden="true">
+    <div class="absolute -top-40 -left-40 w-[500px] h-[500px] bg-brand-500/5 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-20 right-0 w-[500px] h-[500px] bg-violet-500/5 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
